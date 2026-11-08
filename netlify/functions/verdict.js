@@ -75,8 +75,8 @@ exports.handler = async function (event) {
     } = body;
 
     const GROQ_KEY = process.env.GROQ_KEY || '';
-    if (!GROQ_KEY) {
-        console.error('Verdict service error: GROQ_KEY is not configured on host');
+    if (!GROQ_KEY || GROQ_KEY.trim() === '') {
+        console.error('[verdict] key missing: GROQ_KEY is not configured on host');
         return {
             statusCode: 503,
             headers,
@@ -106,6 +106,7 @@ Streak: ${streak} Days`;
     try {
         const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
+            signal: AbortSignal.timeout(15000),
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${GROQ_KEY}`
@@ -122,9 +123,11 @@ Streak: ${streak} Days`;
         });
 
         if (!response.ok) {
+            console.error('[verdict] upstream error: primary model status ' + response.status);
             // Secondary fallback to 8B instant
             const fallbackRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${GROQ_KEY}`
@@ -141,7 +144,7 @@ Streak: ${streak} Days`;
             });
 
             if (!fallbackRes.ok) {
-                console.error('Groq API error HTTP ' + fallbackRes.status);
+                console.error('[verdict] upstream error: fallback model status ' + fallbackRes.status);
                 return {
                     statusCode: 503,
                     headers,
@@ -166,7 +169,11 @@ Streak: ${streak} Days`;
             body: JSON.stringify({ verdict })
         };
     } catch (err) {
-        console.error('Verdict error:', err.message);
+        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+            console.error('[verdict] timeout: upstream request exceeded 15s deadline');
+        } else {
+            console.error('[verdict] upstream connection error: network unreachable');
+        }
         return {
             statusCode: 503,
             headers,

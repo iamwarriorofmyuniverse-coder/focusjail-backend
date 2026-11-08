@@ -16,6 +16,9 @@ exports.handler = async function (event) {
         };
     }
 
+    const hasGroq = Boolean(process.env.GROQ_KEY && process.env.GROQ_KEY.trim() !== '');
+    const hasGemini = Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim() !== '');
+
     return {
         statusCode: 200,
         headers: {
@@ -25,6 +28,11 @@ exports.handler = async function (event) {
         },
         body: JSON.stringify({
             status: 'ok',
+            ai_configured: Boolean(hasGroq || hasGemini),
+            providers: {
+                groq: hasGroq,
+                gemini: hasGemini
+            },
             uptime: process.uptime(),
             timestamp: new Date().toISOString()
         })

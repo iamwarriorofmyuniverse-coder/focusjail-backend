@@ -97,8 +97,8 @@ exports.handler = async function (event) {
     const GROQ_KEY = process.env.GROQ_KEY || '';
     const GEMINI_KEY = process.env.GEMINI_API_KEY || '';
 
-    if (!GROQ_KEY && !GEMINI_KEY) {
-        console.error('Verify-proof error: neither GROQ_KEY nor GEMINI_API_KEY configured');
+    if ((!GROQ_KEY || GROQ_KEY.trim() === '') && (!GEMINI_KEY || GEMINI_KEY.trim() === '')) {
+        console.error('[verify-proof] key missing: neither GROQ_KEY nor GEMINI_API_KEY is configured on host');
         return {
             statusCode: 503,
             headers,
@@ -109,10 +109,11 @@ exports.handler = async function (event) {
     let result = null;
 
     // Attempt 1: Gemini Flash Vision
-    if (GEMINI_KEY) {
+    if (GEMINI_KEY && GEMINI_KEY.trim() !== '') {
         try {
             const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY}`, {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     contents: [{
@@ -137,18 +138,23 @@ exports.handler = async function (event) {
                     findings: parsed.findings || (parsed.verified ? 'Visual proof verified against commitment.' : 'Visual proof does not match stated commitment.')
                 };
             } else {
-                console.error('Gemini vision API error HTTP ' + geminiRes.status);
+                console.error('[verify-proof] upstream error: gemini vision status ' + geminiRes.status);
             }
         } catch (err) {
-            console.error('Gemini vision error:', err.message);
+            if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+                console.error('[verify-proof] timeout: gemini request exceeded 15s deadline');
+            } else {
+                console.error('[verify-proof] upstream connection error: gemini unreachable');
+            }
         }
     }
 
     // Attempt 2: Groq Vision fallback
-    if (!result && GROQ_KEY) {
+    if (!result && GROQ_KEY && GROQ_KEY.trim() !== '') {
         try {
             const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${GROQ_KEY}`
@@ -183,15 +189,17 @@ exports.handler = async function (event) {
                     findings: parsed.findings || (parsed.verified ? 'Visual proof verified.' : 'Proof did not match commitment.')
                 };
             } else {
-                console.error('Groq vision API error HTTP ' + groqRes.status);
+                console.error('[verify-proof] upstream error: groq vision status ' + groqRes.status);
             }
         } catch (err) {
-            console.error('Groq vision error:', err.message);
+            if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+                console.error('[verify-proof] timeout: groq vision request exceeded 15s deadline');
+            } else {
+                console.error('[verify-proof] upstream connection error: groq unreachable');
+            }
         }
     }
 
-    // If both AI models failed or were unavailable:
-    // DO NOT FABRICATE PASSES, SCORES, OR SEALS!
     if (!result) {
         return {
             statusCode: 503,

@@ -58,11 +58,17 @@ const GEMINI_KEY = process.env.GEMINI_API_KEY || '';
 
 // Health check endpoint
 app.get('/health', (req, res) => {
+    const hasGroq = Boolean(GROQ_KEY && GROQ_KEY.trim() !== '');
+    const hasGemini = Boolean(GEMINI_KEY && GEMINI_KEY.trim() !== '');
+
     res.json({
         status: 'ok',
+        ai_configured: Boolean(hasGroq || hasGemini),
+        providers: {
+            groq: hasGroq,
+            gemini: hasGemini
+        },
         uptime: process.uptime(),
-        hasGroqKey: Boolean(GROQ_KEY && GROQ_KEY.length > 5),
-        hasGeminiKey: Boolean(GEMINI_KEY && GEMINI_KEY.length > 5),
         timestamp: new Date().toISOString()
     });
 });
@@ -78,8 +84,8 @@ app.post('/api/verdict', rateLimiter(20), async function (req, res) {
         tone = 'firm'
     } = req.body;
 
-    if (!GROQ_KEY) {
-        console.error('Verdict error: GROQ_KEY not configured on server');
+    if (!GROQ_KEY || GROQ_KEY.trim() === '') {
+        console.error('[verdict] key missing: GROQ_KEY is not configured on server');
         return res.status(503).json({ error: 'AI verdict service unavailable', isUnavailable: true });
     }
 
@@ -105,6 +111,7 @@ Streak: ${streak} Days`;
     try {
         const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
+            signal: AbortSignal.timeout(15000),
             headers: {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${GROQ_KEY}`
@@ -121,8 +128,10 @@ Streak: ${streak} Days`;
         });
 
         if (!response.ok) {
+            console.error('[verdict] upstream error: primary model status ' + response.status);
             const fallbackRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${GROQ_KEY}`
@@ -139,7 +148,7 @@ Streak: ${streak} Days`;
             });
 
             if (!fallbackRes.ok) {
-                console.error('Groq fallback error HTTP ' + fallbackRes.status);
+                console.error('[verdict] upstream error: fallback model status ' + fallbackRes.status);
                 return res.status(503).json({ error: 'AI verdict service unavailable', isUnavailable: true });
             }
 
@@ -152,7 +161,11 @@ Streak: ${streak} Days`;
         const verdict = data.choices && data.choices[0] ? data.choices[0].message.content.trim() : '';
         return res.json({ verdict });
     } catch (err) {
-        console.error('Verdict error:', err.message);
+        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+            console.error('[verdict] timeout: upstream request exceeded 15s deadline');
+        } else {
+            console.error('[verdict] upstream connection error: network unreachable');
+        }
         return res.status(503).json({ error: 'AI verdict service unavailable', isUnavailable: true });
     }
 });
@@ -171,17 +184,18 @@ app.post('/api/verify-proof', rateLimiter(10), async function (req, res) {
     const mimeType = mimeMatch[1];
     const rawBase64 = imageBase64.replace(/^data:image\/\w+;base64,/, '');
 
-    if (!GROQ_KEY && !GEMINI_KEY) {
-        console.error('Verify-proof error: no vision keys configured');
+    if ((!GROQ_KEY || GROQ_KEY.trim() === '') && (!GEMINI_KEY || GEMINI_KEY.trim() === '')) {
+        console.error('[verify-proof] key missing: neither GROQ_KEY nor GEMINI_API_KEY configured');
         return res.status(503).json({ verified: false, isUnavailable: true, findings: 'AI verification service temporarily unavailable.' });
     }
 
     let result = null;
 
-    if (GEMINI_KEY) {
+    if (GEMINI_KEY && GEMINI_KEY.trim() !== '') {
         try {
             const geminiRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_KEY}`, {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     contents: [{
@@ -202,16 +216,23 @@ app.post('/api/verify-proof', rateLimiter(10), async function (req, res) {
                     verified: Boolean(parsed.verified),
                     findings: parsed.findings || (parsed.verified ? 'Visual proof verified against commitment.' : 'Visual proof does not match stated commitment.')
                 };
+            } else {
+                console.error('[verify-proof] upstream error: gemini vision status ' + geminiRes.status);
             }
         } catch (err) {
-            console.error('Gemini vision error:', err.message);
+            if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+                console.error('[verify-proof] timeout: gemini request exceeded 15s deadline');
+            } else {
+                console.error('[verify-proof] upstream connection error: gemini unreachable');
+            }
         }
     }
 
-    if (!result && GROQ_KEY) {
+    if (!result && GROQ_KEY && GROQ_KEY.trim() !== '') {
         try {
             const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                 method: 'POST',
+                signal: AbortSignal.timeout(15000),
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${GROQ_KEY}`
@@ -241,9 +262,15 @@ app.post('/api/verify-proof', rateLimiter(10), async function (req, res) {
                     verified: Boolean(parsed.verified),
                     findings: parsed.findings || (parsed.verified ? 'Visual proof verified.' : 'Proof did not match commitment.')
                 };
+            } else {
+                console.error('[verify-proof] upstream error: groq vision status ' + groqRes.status);
             }
         } catch (err) {
-            console.error('Groq vision error:', err.message);
+            if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+                console.error('[verify-proof] timeout: groq vision request exceeded 15s deadline');
+            } else {
+                console.error('[verify-proof] upstream connection error: groq unreachable');
+            }
         }
     }
 
