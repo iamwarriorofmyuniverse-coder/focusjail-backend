@@ -3428,7 +3428,7 @@
                 <div class="chart-card">
                     <div class="chart-header">
                         <span class="chart-title">30-Day Discipline Matrix</span>
-                        <span class="chart-total" id="monthlyRate">0% Rate</span>
+                        <span class="chart-total" id="monthlyRate">No check-ins yet</span>
                     </div>
                     <div class="heatmap-grid" id="heatmapGrid"></div>
                     <div style="display: flex; gap: 12px; font-size: 11px; color: var(--text-muted); justify-content: flex-end;">
@@ -5869,7 +5869,7 @@
 
             var rate = history.length > 0 ? Math.round((totalMonthlyCompleted / Math.min(history.length, 30)) * 100) : 0;
             var rateElem = document.getElementById('monthlyRate');
-            if (rateElem) rateElem.textContent = history.length > 0 ? `${rate}% Success Rate` : '0% Rate';
+            if (rateElem) rateElem.textContent = history.length > 0 ? `${rate}% Success Rate` : 'No check-ins yet';
         }
 
         function renderHistoryScreen() {
