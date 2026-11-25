@@ -25,3 +25,11 @@ npm install
 GROQ_KEY=your_groq_api_key npm start
 ```
 Then open `index.html` in your browser.
+
+## 🛡️ Backend Architecture & Rate Limiting Realities
+
+The production backend runs as serverless functions on Netlify (`https://focusjail.netlify.app`):
+- **CORS**: Locked strictly to `https://iamwarriorofmyuniverse-coder.github.io` (and localhost during development).
+- **Rate Limiting Reality**: The in-memory rate limits (20 requests/hour per IP for `/verdict`, 10 requests/hour per IP for `/verify-proof`) and the global daily cap (500 requests/day) are **best-effort heuristics**. Because serverless execution environments (such as Netlify Functions / AWS Lambda) are ephemeral and stateless, memory state is not synchronized across concurrent instances and resets on cold starts. These limits mitigate accidental client loops and casual spam, but are **not strictly enforced distributed rate limits**.
+- **Request Size & Timeouts**: Payloads are capped at 2.5 MB (returning HTTP 413 for oversized payloads), and client calls implement an explicit 20-second timeout with honest offline/unavailable fallback states.
+

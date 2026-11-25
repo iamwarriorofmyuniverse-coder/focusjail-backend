@@ -34,3 +34,10 @@ This document specifies all PostHog custom events tracked in FocusPact.
 - Every property in the payload is either an integer, a boolean, or an enum from the table above.
 - No `posthog.identify()` is called with user names, emails, or personal identifiers.
 - PostHog autocapture of text is blocked by `ph-no-capture` across all form inputs and text display containers.
+
+---
+
+## Backend Rate Limiting & Capacity Disclosure
+- **Serverless Architecture**: Production API endpoints (`/verdict`, `/verify-proof`, `/health`) are deployed on stateless serverless infrastructure (Netlify Functions).
+- **In-Memory Rate Limits (Best-Effort)**: The configured limits (20 req/hr/IP for `/verdict`, 10 req/hr/IP for `/verify-proof`) and the global daily request cap (500 req/day) utilize in-memory maps. In a serverless environment, memory resets on cold starts and is not shared across parallel lambda containers. These limits provide **best-effort throttling** against rapid automated polling, but are **not guaranteed or strictly enforced distributed rate limits**.
+
