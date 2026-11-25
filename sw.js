@@ -1,5 +1,5 @@
 // FocusPact Service Worker
-const CACHE_NAME = 'focuspact-v42';
+const CACHE_NAME = 'focuspact-v43';
 const ASSETS = [
   './',
   './index.html',
