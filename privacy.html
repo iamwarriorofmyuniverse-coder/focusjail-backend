@@ -190,14 +190,24 @@
         </ul>
         <p>We do not store your private daily tasks in permanent databases on external centralized servers, and we do not profile users for third-party advertising.</p>
 
-        <h2>2.1 AI Verdicts & Proof Verification</h2>
-        <p>If you request an AI check-in evaluation or submit visual work proof, that specific request is transmitted securely over HTTPS to our backend API (which interfaces with LLM providers such as Groq and Google Gemini):</p>
+        <h2>2.1 AI Verdicts & Proof Verification (Third-Party Processors)</h2>
+        <p>If you request an AI check-in evaluation or submit visual work proof, that specific request is transmitted securely over HTTPS to our backend API, which interfaces with third-party Large Language Model (LLM) processors:</p>
         <ul>
-            <li><strong>AI Check-in Verdicts:</strong> Transmits your name/handle, the text of your 3 commitments, completion status, reflection/excuse (if entered), and chosen tone.</li>
+            <li><strong>AI Check-in Verdicts:</strong> Transmits your chosen pseudonym, the text of your 3 commitments, completion status, reflection/excuse (if entered), and chosen tone.</li>
             <li><strong>Proof Verification:</strong> Transmits the commitment title and the uploaded image (as a base64 string) to evaluate whether work progress is visible.</li>
             <li><strong>Basic Duplicate Detection:</strong> A 64-bit perceptual image hash is calculated entirely on your device to perform a basic duplicate-image check against previously uploaded images. This comparison occurs locally in your browser.</li>
         </ul>
-        <p>Images and commitment texts are processed ephemerally and are not retained in a database on our servers.</p>
+
+        <div class="highlight-box" style="border-color: rgba(239, 68, 68, 0.4); background: rgba(239, 68, 68, 0.08);">
+            <strong>⚠️ Sensitive Information Warning:</strong> Do <em>not</em> upload screenshots, images, or notes containing passwords, secrets, financial details, government identification, or sensitive personal data. AI verification is designed to visually evaluate productivity evidence; always ensure confidential or private credentials are kept out of audit images.
+        </div>
+
+        <p><strong>Third-Party Processors & Retention Terms:</strong> Groq and Google Gemini act as independent third-party processors. Each maintains their own data retention and privacy policies:</p>
+        <ul>
+            <li><strong>Groq:</strong> Subject to the <a href="https://groq.com/privacy-policy/" target="_blank" rel="noopener" style="color: var(--primary);">Groq Privacy Policy</a>.</li>
+            <li><strong>Google Gemini:</strong> Subject to the <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color: var(--primary);">Google Privacy Policy</a> and Terms of Service.</li>
+        </ul>
+        <p>On FocusPact's own backend servers, images and commitment texts are processed ephemerally in-memory and are never stored or retained in a database. Any retention beyond the instantaneous API request lifecycle is governed solely by the third-party processors' respective retention terms linked above.</p>
 
         <h2>3. Accountability Partner Feature ("Dead-Man's Switch")</h2>
         <p>FocusPact allows you to specify an accountability partner contact. When generating reports or alerts, communications are initiated from your device (e.g., via direct WhatsApp share, system share dialog, or SMS). We do not scrape, harvest, or market to your partner's contact details.</p>
