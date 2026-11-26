@@ -57,7 +57,7 @@ const GROQ_KEY = process.env.GROQ_KEY || '';
 const GEMINI_KEY = process.env.GEMINI_API_KEY || '';
 
 // Health check endpoint
-app.get('/health', (req, res) => {
+app.get(['/health', '/api/health'], (req, res) => {
     const hasGroq = Boolean(GROQ_KEY && GROQ_KEY.trim() !== '');
     const hasGemini = Boolean(GEMINI_KEY && GEMINI_KEY.trim() !== '');
 
@@ -73,7 +73,7 @@ app.get('/health', (req, res) => {
     });
 });
 
-app.post('/api/verdict', rateLimiter(20), async function (req, res) {
+app.post(['/api/verdict', '/verdict'], rateLimiter(20), async function (req, res) {
     const {
         name = 'User',
         goals = [],
@@ -170,7 +170,7 @@ Streak: ${streak} Days`;
     }
 });
 
-app.post('/api/verify-proof', rateLimiter(10), async function (req, res) {
+app.post(['/api/verify-proof', '/verify-proof'], rateLimiter(10), async function (req, res) {
     const {
         goalText = 'Daily Commitment',
         imageBase64 = ''
