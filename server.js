@@ -108,8 +108,8 @@ Proof: ${proof ? 'Provided' : 'None'}
 Reflection: ${excuse || 'None'}
 Streak: ${streak} Days`;
 
-    try {
-        const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    async function callGroqModel(modelId, label) {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
             signal: AbortSignal.timeout(15000),
             headers: {
@@ -117,48 +117,47 @@ Streak: ${streak} Days`;
                 'Authorization': `Bearer ${GROQ_KEY}`
             },
             body: JSON.stringify({
-                model: 'llama-3.3-70b-versatile',
+                model: modelId,
                 messages: [
                     { role: 'system', content: systemPrompt },
                     { role: 'user', content: userPrompt }
                 ],
-                max_tokens: 180,
+                reasoning_effort: 'low',
+                include_reasoning: false,
+                max_completion_tokens: 1024,
                 temperature: 0.7
             })
         });
 
-        if (!response.ok) {
-            console.error('[verdict] upstream error: primary model status ' + response.status);
-            const fallbackRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-                method: 'POST',
-                signal: AbortSignal.timeout(15000),
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${GROQ_KEY}`
-                },
-                body: JSON.stringify({
-                    model: 'llama-3.1-8b-instant',
-                    messages: [
-                        { role: 'system', content: systemPrompt },
-                        { role: 'user', content: userPrompt }
-                    ],
-                    max_tokens: 180,
-                    temperature: 0.7
-                })
-            });
-
-            if (!fallbackRes.ok) {
-                console.error('[verdict] upstream error: fallback model status ' + fallbackRes.status);
-                return res.status(503).json({ error: 'AI verdict service unavailable', isUnavailable: true });
-            }
-
-            const fallbackData = await fallbackRes.json();
-            const verdict = fallbackData.choices && fallbackData.choices[0] ? fallbackData.choices[0].message.content.trim() : '';
-            return res.json({ verdict });
+        if (!res.ok) {
+            console.error(`[verdict] upstream error: ${label} model status ${res.status}`);
+            return null;
         }
 
-        const data = await response.json();
-        const verdict = data.choices && data.choices[0] ? data.choices[0].message.content.trim() : '';
+        const data = await res.json();
+        const rawContent = data && data.choices && data.choices[0] && data.choices[0].message ? data.choices[0].message.content : '';
+        const verdict = typeof rawContent === 'string'
+            ? rawContent.replace(/<think>[\s\S]*?<\/think>/gi, '').trim()
+            : '';
+
+        if (!verdict) {
+            console.error(`[verdict] upstream error: ${label} model returned empty content (status ${res.status})`);
+            return null;
+        }
+
+        return verdict;
+    }
+
+    try {
+        let verdict = await callGroqModel('openai/gpt-oss-120b', 'primary');
+        if (!verdict) {
+            verdict = await callGroqModel('openai/gpt-oss-20b', 'fallback');
+        }
+
+        if (!verdict) {
+            return res.status(503).json({ error: 'AI verdict service unavailable', isUnavailable: true });
+        }
+
         return res.json({ verdict });
     } catch (err) {
         if (err.name === 'TimeoutError' || err.name === 'AbortError') {
