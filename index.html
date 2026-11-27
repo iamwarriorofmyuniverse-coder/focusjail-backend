@@ -2102,6 +2102,9 @@
             background: var(--grad);
             border-radius: 18px 18px 0 0;
         }
+        .verdict-card.neutral::before {
+            background: var(--border);
+        }
         .verdict-card p {
             color: var(--verdict-text);
             font-size: 14px;
@@ -2122,6 +2125,11 @@
             font-size: 12px;
             font-weight: 700;
             margin-bottom: 12px;
+        }
+        .verify-pill.neutral {
+            background: var(--btn-sec-bg);
+            border-color: var(--border);
+            color: var(--text-sub);
         }
 
         /* Toggle Switch */
@@ -3354,18 +3362,18 @@
         </div>
     </div>
 
-    <!-- SCREEN 6: AUDIT VERDICT & PARTNER DISPATCH -->
+    <!-- SCREEN 6: CHECK-IN RESULT & PARTNER DISPATCH -->
     <div id="screen6" class="screen">
         <div class="card">
-            <div class="label"><span class="label-dot"></span> DAILY VERIFICATION VERDICT</div>
-            <h1 id="verdictHeadline">Daily Progress Verdict</h1>
+            <div class="label" id="verdictKicker"><span class="label-dot"></span> DAILY CHECK-IN</div>
+            <h1 id="verdictHeadline">Check-in saved</h1>
             
-            <div class="verify-pill" id="verifyPill">
-                <span>Verification: High-Confidence Verified ✓</span>
+            <div class="verify-pill neutral" id="verifyPill">
+                <span>Saving check-in...</span>
             </div>
 
-            <div class="verdict-card">
-                <p id="aiResponse" class="ph-no-capture">Analyzing submitted proof and generating review...</p>
+            <div class="verdict-card neutral" id="verdictCard">
+                <p id="aiResponse" class="ph-no-capture">Formulating daily coaching feedback...</p>
                 <p id="staticEncouragementNotice" style="display: none; margin-top: 8px; font-size: 12px; color: var(--text-muted); border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 6px;"></p>
             </div>
 
@@ -5565,6 +5573,20 @@
             var partnerName = localStorage.getItem('partner_name') || 'Partner';
             var shields = parseInt(localStorage.getItem('streak_shields') || '1');
 
+            var kicker = document.getElementById('verdictKicker');
+            var headline = document.getElementById('verdictHeadline');
+            var pill = document.getElementById('verifyPill');
+            var verdictCard = document.getElementById('verdictCard');
+            var staticEncEl = document.getElementById('staticEncouragementNotice');
+
+            if (kicker) kicker.innerHTML = '<span class="label-dot"></span> DAILY CHECK-IN';
+            if (headline) headline.textContent = 'Saving check-in...';
+            if (pill) {
+                pill.className = 'verify-pill neutral';
+                pill.textContent = 'Generating AI coaching feedback...';
+            }
+            if (verdictCard) verdictCard.className = 'verdict-card neutral';
+            if (staticEncEl) staticEncEl.style.display = 'none';
             document.getElementById('aiResponse').textContent = 'Your AI Coach is formulating personalized feedback...';
             goTo('screen6');
 
@@ -5572,20 +5594,15 @@
 
             if (goalsCompleted) {
                 streak += 1;
-                playSuccess();
-                triggerConfetti();
-                document.getElementById('verdictHeadline').textContent = 'Execution Victory 🔥';
             } else if (usingShield && shields > 0) {
                 wasShielded = true;
                 shields -= 1;
                 localStorage.setItem('streak_shields', shields.toString());
                 playTone(440, 'triangle', 0.2);
                 showToast('🛡️ Streak Freeze Shield used. Streak preserved!', 'info');
-                document.getElementById('verdictHeadline').textContent = 'Streak Shielded 🛡️';
             } else {
                 streak = 0;
                 playAlert();
-                document.getElementById('verdictHeadline').textContent = 'Accountability Verdict ⚠️';
             }
             localStorage.setItem('streak', streak.toString());
 
@@ -5613,17 +5630,31 @@
                 if (!response.ok) throw new Error('API status ' + response.status);
 
                 const data = await response.json();
-                var verdict = data.verdict || "Your check-in was saved.";
+                var verdict = (data && typeof data.verdict === 'string') ? data.verdict.trim() : '';
+                if (!verdict) throw new Error('Empty AI verdict');
+
                 document.getElementById('aiResponse').textContent = verdict;
-                var staticEncEl = document.getElementById('staticEncouragementNotice');
                 if (staticEncEl) staticEncEl.style.display = 'none';
                 localStorage.setItem('latestVerdict', verdict);
 
-                var pill = document.getElementById('verifyPill');
-                if (pill) {
-                    pill.textContent = goalsCompleted 
-                        ? (proof ? 'Proof Submitted ✓' : 'Self-Reported Logged ✓')
-                        : 'Accountability Shortfall ✗';
+                if (goalsCompleted) {
+                    if (kicker) kicker.innerHTML = '<span class="label-dot"></span> DAILY COACHING VERDICT';
+                    if (headline) headline.textContent = 'Execution Victory 🔥';
+                    if (pill) {
+                        pill.className = 'verify-pill';
+                        pill.textContent = 'Completed (Self-Reported) ✓';
+                    }
+                    if (verdictCard) verdictCard.className = 'verdict-card';
+                    playSuccess();
+                    triggerConfetti();
+                } else {
+                    if (kicker) kicker.innerHTML = '<span class="label-dot"></span> DAILY CHECK-IN';
+                    if (headline) headline.textContent = 'Check-in saved';
+                    if (pill) {
+                        pill.className = 'verify-pill neutral';
+                        pill.textContent = wasShielded ? 'Streak Shielded 🛡️' : 'Incomplete / Shortfall';
+                    }
+                    if (verdictCard) verdictCard.className = 'verdict-card neutral';
                 }
 
                 var history = JSON.parse(localStorage.getItem('focus_history') || '[]');
@@ -5637,7 +5668,7 @@
                 });
                 localStorage.setItem('focus_history', JSON.stringify(history));
 
-                var doneCount = goalsList.filter(g => g && g.done).length;
+                var doneCount = rawGoals.filter(g => g && g.done).length;
                 track('checkin_submitted', {
                     completed_count: doneCount,
                     is_all_completed: goalsCompleted,
@@ -5653,16 +5684,19 @@
                 document.getElementById('aiResponse').textContent = verdictNotice;
                 localStorage.setItem('latestVerdict', verdictNotice);
 
-                var staticEncEl = document.getElementById('staticEncouragementNotice');
+                if (kicker) kicker.innerHTML = '<span class="label-dot"></span> DAILY CHECK-IN';
+                if (headline) headline.textContent = 'Check-in saved';
+                if (verdictCard) verdictCard.className = 'verdict-card neutral';
+
                 if (staticEncEl) {
                     var staticMsg = goalsCompleted ? "Great work completing your daily commitments. Keep this momentum!" : (wasShielded ? "Your streak was protected by your shield. Rest and reset tomorrow." : "You fell short today. Regroup, refocus, and restart tomorrow.");
                     staticEncEl.textContent = `Static Encouragement: ${staticMsg}`;
                     staticEncEl.style.display = 'block';
                 }
 
-                var pill = document.getElementById('verifyPill');
                 if (pill) {
-                    pill.textContent = goalsCompleted ? 'Saved (AI Verdict Unavailable)' : 'Accountability Shortfall ✗';
+                    pill.className = 'verify-pill neutral';
+                    pill.textContent = goalsCompleted ? 'Check-in saved (AI unavailable)' : (wasShielded ? 'Check-in saved (Shield used)' : 'Check-in saved (AI unavailable)');
                 }
 
                 var history = JSON.parse(localStorage.getItem('focus_history') || '[]');
