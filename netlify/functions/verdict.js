@@ -74,14 +74,23 @@ exports.handler = async function (event) {
         tone = 'firm'
     } = body;
 
-    const GROQ_KEY = process.env.GROQ_KEY || '';
-    if (!GROQ_KEY || GROQ_KEY.trim() === '') {
-        console.error('[verdict] key missing: GROQ_KEY is not configured on host');
+    function build503(upstreamStatus, upstreamReason, errorMessage) {
         return {
             statusCode: 503,
             headers,
-            body: JSON.stringify({ error: 'AI verdict service temporarily unavailable', isUnavailable: true })
+            body: JSON.stringify({
+                error: errorMessage,
+                isUnavailable: true,
+                upstream_status: upstreamStatus,
+                upstream_reason: upstreamReason
+            })
         };
+    }
+
+    const GROQ_KEY = process.env.GROQ_KEY || '';
+    if (!GROQ_KEY || GROQ_KEY.trim() === '') {
+        console.error('[verdict] key missing: GROQ_KEY is not configured on host');
+        return build503(null, 'key_missing', 'AI verdict service temporarily unavailable');
     }
 
     const toneInstructions = {
@@ -103,6 +112,7 @@ Proof: ${proof ? 'Provided' : 'None'}
 Reflection: ${excuse || 'None'}
 Streak: ${streak} Days`;
 
+    let lastUpstreamStatus = null;
     try {
         const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
             method: 'POST',
@@ -121,10 +131,12 @@ Streak: ${streak} Days`;
                 temperature: 0.7
             })
         });
+        lastUpstreamStatus = response.status;
 
         if (!response.ok) {
             console.error('[verdict] upstream error: primary model status ' + response.status);
             // Secondary fallback to 8B instant
+            lastUpstreamStatus = null;
             const fallbackRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
                 method: 'POST',
                 signal: AbortSignal.timeout(15000),
@@ -142,14 +154,11 @@ Streak: ${streak} Days`;
                     temperature: 0.7
                 })
             });
+            lastUpstreamStatus = fallbackRes.status;
 
             if (!fallbackRes.ok) {
                 console.error('[verdict] upstream error: fallback model status ' + fallbackRes.status);
-                return {
-                    statusCode: 503,
-                    headers,
-                    body: JSON.stringify({ error: 'AI verdict service unavailable', isUnavailable: true })
-                };
+                return build503(lastUpstreamStatus, 'upstream_error', 'AI verdict service unavailable');
             }
 
             const fallbackData = await fallbackRes.json();
@@ -169,15 +178,12 @@ Streak: ${streak} Days`;
             body: JSON.stringify({ verdict })
         };
     } catch (err) {
-        if (err.name === 'TimeoutError' || err.name === 'AbortError') {
+        const isTimeout = Boolean(err && (err.name === 'TimeoutError' || err.name === 'AbortError'));
+        if (isTimeout) {
             console.error('[verdict] timeout: upstream request exceeded 15s deadline');
         } else {
             console.error('[verdict] upstream connection error: network unreachable');
         }
-        return {
-            statusCode: 503,
-            headers,
-            body: JSON.stringify({ error: 'AI verdict service unavailable', isUnavailable: true })
-        };
+        return build503(lastUpstreamStatus, isTimeout ? 'timeout' : 'upstream_error', 'AI verdict service unavailable');
     }
 };
