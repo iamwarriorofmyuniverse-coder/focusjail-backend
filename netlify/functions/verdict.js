@@ -99,18 +99,34 @@ exports.handler = async function (event) {
         gentle: 'Be an empathetic mentor. Acknowledge the struggle, recognize genuine effort, but maintain accountability.'
     };
 
-    const systemPrompt = `You are FocusPact, an AI accountability mentor.
+    const hasProof = Boolean(proof && String(proof).trim() !== '');
+    const goalNames = Array.isArray(goals)
+        ? goals.map(g => (typeof g === 'string' ? g : (g && g.text) || '')).filter(Boolean)
+        : [];
+    const completedCount = completed ? goalNames.length : 0;
+
+    const systemPrompt = `You are FocusPact, an AI accountability coach.
 Rules:
 - Tone: ${toneInstructions[tone] || toneInstructions.firm}
-- Keep your response to EXACTLY 2 impactful sentences.
+- Keep your response to 2-3 sentences.
+- Never promise, invent, or threaten consequences the app does not enforce (no streak invalidation, penalties, fines, or stakes).
+- ${hasProof ? 'The request explicitly includes proof data; you may reference it briefly alongside the stated goals.' : 'Do NOT mention proof, evidence, screenshots, links, or verification.'}
+- Only comment on the goals, completion count, streak, and reflection (if provided) given in the request, keeping the tone setting.
 - Never use generic clichés. Focus directly on the stated commitments.`;
 
-    const userPrompt = `User: ${name}
-Commitments: ${goals.length ? goals.join(', ') : 'None specified'}
-Outcome: ${completed ? 'Goals fully met' : 'FAILED / Incomplete'}
-Proof: ${proof ? 'Provided' : 'None'}
-Reflection: ${excuse || 'None'}
-Streak: ${streak} Days`;
+    const userPromptLines = [
+        `User: ${name}`,
+        `Commitments (${goalNames.length}): ${goalNames.length ? goalNames.join(', ') : 'None specified'}`,
+        `Completion Count: ${completedCount} of ${goalNames.length} (${completed ? 'Completed' : 'Incomplete'})`,
+        `Streak: ${streak} Days`
+    ];
+    if (hasProof) {
+        userPromptLines.push(`Proof: ${String(proof).trim()}`);
+    }
+    if (excuse && String(excuse).trim() !== '') {
+        userPromptLines.push(`Reflection: ${String(excuse).trim()}`);
+    }
+    const userPrompt = userPromptLines.join('\n');
 
     let lastUpstreamStatus = null;
 
