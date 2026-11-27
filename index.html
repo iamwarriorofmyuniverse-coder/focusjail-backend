@@ -2673,8 +2673,8 @@
                 <span>About & Architecture</span>
                 <div class="shortcut-keys"><span class="shortcut-key">W</span></div>
             </div>
-            <div class="shortcut-row">
-                <span>Visual Proof Inspector</span>
+            <div class="shortcut-row" style="display: none;">
+                <span>Proof verification: coming soon</span>
                 <div class="shortcut-keys"><span class="shortcut-key">V</span></div>
             </div>
             <div class="shortcut-row">
@@ -2962,13 +2962,13 @@
                 <span style="font-size: 11px; font-weight: 800; letter-spacing: 1.2px; color: #10b981; font-family: 'JetBrains Mono', monospace;">[TECHNICAL SPECIFICATION & WHITEPAPER]</span>
             </div>
             
-            <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 4px; color: var(--text-main);">Proof-of-Execution Architecture</h2>
-            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">Technical specification, anti-spoofing threat matrix, and enterprise B2B unit economics.</p>
+            <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 4px; color: var(--text-main);">Local-First Accountability Architecture</h2>
+            <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">How FocusPact stores goals on your device and handles optional AI check-in coaching.</p>
 
             <!-- Navigation Tabs -->
             <div class="whitepaper-tabs">
                 <button class="whitepaper-tab-btn active" onclick="switchWhitepaperTab('archTab', this)">1. System Architecture</button>
-                <button class="whitepaper-tab-btn" onclick="switchWhitepaperTab('threatTab', this)">2. Integrity & Duplicate Checks</button>
+                <button class="whitepaper-tab-btn" onclick="switchWhitepaperTab('threatTab', this)">2. Roadmap & Scope</button>
                 <button class="whitepaper-tab-btn" onclick="switchWhitepaperTab('moatTab', this)">3. Design Philosophy</button>
             </div>
 
@@ -2980,47 +2980,47 @@
                 <div class="arch-diagram-box">
 [1. Daily Commitments (Browser localStorage)]
    │ 
-   ├── 2. Basic Duplicate-Image Check on Device (dHash 64-bit)
-   │      (Checks for recycled screenshots on this device locally)
+   ├── 2. Daily Check-in Toggle & Reflection Notes
+   │      (Tracks goal completion status locally on this device)
    │
-   ├── 3. Ephemeral AI Evaluation Gateway (Serverless)
-   │      (Sends commitment text & image over HTTPS to evaluate work proof)
+   ├── 3. Ephemeral AI Coaching Gateway (Serverless)
+   │      (Sends commitment titles, completion status & tone for feedback)
    │
    └── 4. Check-in Outcome & Partner Dispatch
-          (Records status as verified or self-reported; generates partner update)
+          (Saves check-in history and formats optional partner report)
                 </div>
 
                 <div style="font-size: 12px; color: var(--text-muted);">
-                    <strong>Core Primitives:</strong> Local-first storage, client-side 64-bit perceptual difference hashing (dHash), Web Audio API sound effects, and offline service worker caching.
+                    <strong>Core Primitives:</strong> Local-first storage, Web Audio API focus soundscapes, offline service worker caching, and optional AI coaching feedback.
                 </div>
             </div>
 
             <!-- TAB 2: INTEGRITY & DUPLICATE CHECKS -->
             <div id="threatTab" class="whitepaper-content-pane">
-                <div style="font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Integrity Checks & Duplicate Detection</div>
+                <div style="font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Honest Feature Scope</div>
                 <table class="whitepaper-table">
                     <thead>
                         <tr>
-                            <th>Scenario</th>
-                            <th>Potential Issue</th>
-                            <th>What FocusPact Does</th>
+                            <th>Area</th>
+                            <th>Current Behavior</th>
+                            <th>Roadmap</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr>
-                            <td><strong>Re-uploading Same Image</strong></td>
-                            <td>Submitting yesterday's proof again</td>
-                            <td>Basic duplicate-image check on this device compares 64-bit dHash fingerprints and alerts if reused.</td>
+                            <td><strong>Daily Check-ins</strong></td>
+                            <td>Self-reported daily commitments</td>
+                            <td>Saved locally with optional AI coaching feedback.</td>
                         </tr>
                         <tr>
-                            <td><strong>Unrelated Proof</strong></td>
-                            <td>Uploading a blank or irrelevant screenshot</td>
-                            <td>AI vision model inspects the image against your stated goal to evaluate genuine progress.</td>
+                            <td><strong>Proof Verification</strong></td>
+                            <td>Proof verification: coming soon</td>
+                            <td>Disabled in current check-in flow while reliable vision checks are built.</td>
                         </tr>
                         <tr>
-                            <td><strong>Self-Reporting</strong></td>
-                            <td>Checking items off without proof</td>
-                            <td>Self-reported items are permanently marked as self-reported and noted in your accountability report.</td>
+                            <td><strong>Accountability Partner</strong></td>
+                            <td>Optional manual share report</td>
+                            <td>Generates shareable text for WhatsApp, SMS, email, or clipboard.</td>
                         </tr>
                     </tbody>
                 </table>
@@ -3028,11 +3028,11 @@
 
             <!-- TAB 4: DEFENSIBILITY & MOAT -->
             <div id="moatTab" class="whitepaper-content-pane">
-                <div style="font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Why Incumbents (Apple, Notion, Todoist) Won't Kill This</div>
+                <div style="font-weight: 700; color: var(--text-main); margin-bottom: 8px;">Built for Daily Hostel & Study Consistency</div>
                 <ul style="padding-left: 18px; margin: 0; font-size: 12px; line-height: 1.7; color: var(--text-sub);">
-                    <li><strong>Category Asymmetry:</strong> Notion and Todoist are note/task managers built for organization. FocusPact is an adversarial enforcement protocol. Incumbents cannot implement strict lockouts or penalty contracts without alienating casual users.</li>
-                    <li><strong>Multi-Party Verification Network:</strong> Individual habit apps have 90% 30-day churn. FocusPact connects peers, managers, and stakes in a two-player verification loop, generating high switching costs.</li>
-                    <li><strong>Client-Side Computer Vision IP:</strong> In-browser edge hashing and multimodal auditing require specialized verification infrastructure distinct from generic CRUD apps.</li>
+                    <li><strong>Focused Daily Scope:</strong> Limiting each day to 3 commitments reduces overwhelm and makes evening check-ins fast.</li>
+                    <li><strong>Social Friction:</strong> Sharing daily summaries with a real friend or accountability partner encourages honest follow-through.</li>
+                    <li><strong>Offline-Ready PWA:</strong> Works reliably on spotty campus/hostel Wi-Fi with zero account lock-in.</li>
                 </ul>
             </div>
 
@@ -3075,10 +3075,10 @@
             <div class="label" style="justify-content: center;"><span class="label-dot"></span> FOCUSPACT // DAILY STUDENT ACCOUNTABILITY</div>
             <h1 style="text-align: center; font-size: 24px; letter-spacing: -0.5px;">Stop Procrastinating in the Hostel. Build Daily Consistency.</h1>
             <p style="text-align: center; font-size: 13px; line-height: 1.6; color: var(--text-sub); margin-bottom: 22px;">
-                Commit to your 3 key priorities every morning. Complete them before midnight with optional proof, share your daily progress report with an accountability partner or friend, and stay on track.
+                Commit to your 3 key priorities every morning. Complete them before midnight, log your daily check-in, share your progress report with an accountability partner or friend, and stay on track.
             </p>
             <button class="btn-primary" onclick="playSuccess(); goTo('screen2')">Get Started</button>
-            <button class="btn-secondary" onclick="openWhitepaperModal()" style="margin-top: 10px;">Technical Architecture Whitepaper</button>
+            <button class="btn-secondary" onclick="openWhitepaperModal()" style="margin-top: 10px;">How FocusPact Works</button>
         </div>
     </div>
 
@@ -3087,7 +3087,7 @@
         <div class="card">
             <div class="label"><span class="label-dot"></span> DAILY COMMITMENT CONTRACT</div>
             <h1>Define Today's Commitments.</h1>
-            <p>Set 3 non-negotiable deliverables for today. Each milestone is verifiable with visual work artifacts or check-in.</p>
+            <p>Set 3 clear priorities for today and review your progress at your daily check-in.</p>
             
             <div style="font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 6px; font-family: 'JetBrains Mono', monospace;">Your Name or Handle</div>
             <input id="name" class="ph-no-capture" type="text" placeholder="e.g. Alex Rivera" />
@@ -3100,7 +3100,7 @@
             <div style="margin-top: 14px; margin-bottom: 8px;">
                 <div class="label" style="margin-bottom: 6px;"><span class="label-dot"></span> Accountability Partner (Optional)</div>
                 <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px; line-height: 1.4;">
-                    A teammate, coach, or peer who receives your daily completion report if deliverables remain unverified by midnight.
+                    A friend, roommate, or peer you can share your daily check-in report with.
                 </div>
                 <input id="partnerName" class="ph-no-capture" type="text" placeholder="Partner Name (e.g. Marcus)" />
                 <input id="partnerContact" class="ph-no-capture" type="text" placeholder="Partner Phone, WhatsApp, or Email" />
@@ -3110,31 +3110,31 @@
         </div>
     </div>
 
-    <!-- SCREEN 2B: VERIFICATION RIGOR MODE -->
+    <!-- SCREEN 2B: COACHING TONE -->
     <div id="screen2b" class="screen">
         <div class="card">
-            <div class="label"><span class="label-dot"></span> VERIFICATION RIGOR // AUDIT MODE</div>
-            <h1>Choose Verification Level.</h1>
-            <p>Select how strictly your daily work artifacts are audited.</p>
+            <div class="label"><span class="label-dot"></span> AI ACCOUNTABILITY STYLE</div>
+            <h1>Choose Coaching Tone.</h1>
+            <p>Select the feedback style for your daily AI check-ins.</p>
             <div class="tone-btn tone-brutal" onclick="setTone('brutal')">
-                <div class="tone-rigor-badge">STRICT_AUDIT</div>
+                <div class="tone-rigor-badge">DIRECT</div>
                 <div>
-                    <div class="tone-title">Strict Visual Verification</div>
-                    <div class="tone-desc">Mandatory client-side visual proof for all deliverables. Automated dHash duplicate blocking.</div>
+                    <div class="tone-title">Direct Accountability Coach</div>
+                    <div class="tone-desc">Unfiltered, no-excuses feedback focused directly on your daily goals and streak.</div>
                 </div>
             </div>
             <div class="tone-btn tone-firm" onclick="setTone('firm')">
-                <div class="tone-rigor-badge">STANDARD</div>
+                <div class="tone-rigor-badge">FIRM</div>
                 <div>
-                    <div class="tone-title">Standard Verification</div>
-                    <div class="tone-desc">Visual proof is recommended and scored, with flexible self-reporting for offline tasks.</div>
+                    <div class="tone-title">Firm Executive Coach</div>
+                    <div class="tone-desc">Structured, fact-based coaching focused on daily follow-through and consistency.</div>
                 </div>
             </div>
             <div class="tone-btn tone-gentle" onclick="setTone('gentle')">
-                <div class="tone-rigor-badge">ADVISORY</div>
+                <div class="tone-rigor-badge">SUPPORTIVE</div>
                 <div>
-                    <div class="tone-title">Light Touch (Advisory)</div>
-                    <div class="tone-desc">Self-guided execution tracking with daily reflection and AI progress feedback.</div>
+                    <div class="tone-title">Supportive Mentor</div>
+                    <div class="tone-desc">Self-guided execution tracking with constructive reflection and encouraging feedback.</div>
                 </div>
             </div>
         </div>
@@ -3168,14 +3168,14 @@
 
                     <!-- MODE A: ACTIVE CHECKLIST VIEW -->
                     <div id="goalsViewMode">
-                        <!-- Zero-Trust AI Vision Work-Proof Enforcement Bar -->
+                        <!-- Proof Verification Coming Soon Notice (Switch preserved but hidden) -->
                         <div class="zero-trust-header-bar">
                             <div style="display: flex; align-items: center; gap: 7px;">
-                                <span style="font-size: 11px; font-weight: 800; letter-spacing: 0.8px; color: #10b981; font-family: 'JetBrains Mono', monospace;">VERIFICATION:</span>
-                                <span id="zeroTrustStatusBadge" class="zero-trust-mode-pill">STRICT AUDIT</span>
+                                <span style="font-size: 11px; font-weight: 700; letter-spacing: 0.5px; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">Proof verification: coming soon</span>
+                                <span id="zeroTrustStatusBadge" class="zero-trust-mode-pill" style="display: none;">COMING SOON</span>
                             </div>
-                            <label class="zt-switch" title="Toggle Zero-Trust Visual Proof Enforcement">
-                                <input type="checkbox" id="zeroTrustToggle" checked onchange="toggleZeroTrustMode(this.checked)" />
+                            <label class="zt-switch" style="display: none;" title="Proof verification: coming soon">
+                                <input type="checkbox" id="zeroTrustToggle" onchange="toggleZeroTrustMode(this.checked)" />
                                 <span class="zt-slider"></span>
                             </label>
                         </div>
@@ -3186,7 +3186,7 @@
                         <div id="goalsEmptyState" style="display: none; text-align: center; padding: 22px 14px; background: var(--btn-sec-bg); border: 1px dashed var(--border); border-radius: 16px; margin-bottom: 14px;">
                             <div style="font-size: 11px; font-weight: 800; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;">[NO ACTIVE COMMITMENTS]</div>
                             <div style="font-size: 14px; font-weight: 700; color: var(--text-main);">No Deliverables Set for Today</div>
-                            <div style="font-size: 12px; color: var(--text-muted); margin: 4px 0 14px;">Set your 3 priority milestones to begin tracking and verification.</div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin: 4px 0 14px;">Set your 3 priority milestones to begin daily tracking.</div>
                             <button class="btn-primary" style="margin-top: 0; padding: 10px 18px;" onclick="openInlineGoalEdit()">Set Today's Commitments</button>
                         </div>
 
@@ -3329,14 +3329,14 @@
 
             <div class="toggle-wrap" onclick="toggleReportStatus()">
                 <div class="toggle-ball" id="toggleBall"></div>
-                <div class="toggle-option active" id="opt-yes">Verified Complete ✓</div>
+                <div class="toggle-option active" id="opt-yes">Completed Today ✓</div>
                 <div class="toggle-option" id="opt-no">Missed / Incomplete ✗</div>
             </div>
 
-            <!-- Proof of Work Input (When Completed) -->
-            <div id="proofWrap">
-                <div class="label"><span class="label-dot"></span> WORK PROOF ARTIFACT (URL OR LINK)</div>
-                <input id="proofInput" class="ph-no-capture" type="text" placeholder="Paste GitHub PR, Figma link, doc URL, or commit hash..." />
+            <!-- Proof of Work Input (Coming Soon — entry hidden, code preserved) -->
+            <div id="proofWrap" style="margin-bottom: 14px;">
+                <div class="label" style="margin-bottom: 0; opacity: 0.75;"><span class="label-dot"></span> Proof verification: coming soon</div>
+                <input id="proofInput" class="ph-no-capture" type="text" style="display: none;" placeholder="Paste GitHub PR, Figma link, doc URL, or commit hash..." />
             </div>
 
             <!-- Shield Freeze Option Banner (When Missed) -->
@@ -4697,14 +4697,14 @@
                 progressBar.style.width = pct + '%';
             }
 
-            // Sync Zero-Trust Strict Switch State
+            // Sync Zero-Trust Strict Switch State (hidden while proof verification is coming soon)
             var ztToggle = document.getElementById('zeroTrustToggle');
             var ztBadge = document.getElementById('zeroTrustStatusBadge');
-            var isStrict = localStorage.getItem('zero_trust_strict') !== 'false';
-            if (ztToggle) ztToggle.checked = isStrict;
+            var isStrict = false;
+            if (ztToggle) ztToggle.checked = false;
             if (ztBadge) {
-                ztBadge.textContent = isStrict ? 'STRICT ON' : 'RELAXED';
-                ztBadge.className = 'zero-trust-mode-pill' + (isStrict ? '' : ' relaxed');
+                ztBadge.textContent = 'COMING SOON';
+                ztBadge.className = 'zero-trust-mode-pill relaxed';
             }
 
             goals.forEach((g, idx) => {
@@ -4729,21 +4729,11 @@
                 text.textContent = g.text;
                 textCol.appendChild(text);
 
-                if (g.done) {
+                if (g.done && g.legacyUnverified) {
                     var pill = document.createElement('span');
-                    if (g.verified) {
-                        pill.className = 'goal-audit-pill verified';
-                        pill.textContent = g.auditScore ? `[VERIFIED // ${g.auditScore}%]` : '[VERIFIED]';
-                        pill.title = g.auditFindings || 'Visual proof verified.';
-                    } else if (g.legacyUnverified) {
-                        pill.className = 'goal-audit-pill unverified';
-                        pill.textContent = '[UNVERIFIED (LEGACY)]';
-                        pill.title = 'Legacy audit record; excluded from verified stats.';
-                    } else {
-                        pill.className = 'goal-audit-pill unverified';
-                        pill.textContent = '[SELF-REPORTED]';
-                        pill.title = 'Marked complete via self-report without automated verification.';
-                    }
+                    pill.className = 'goal-audit-pill unverified';
+                    pill.textContent = '[UNVERIFIED (LEGACY)]';
+                    pill.title = 'Legacy audit record; excluded from verified stats.';
                     textCol.appendChild(pill);
                 }
 
@@ -4757,8 +4747,9 @@
 
                 var verifyBtn = document.createElement('button');
                 verifyBtn.className = 'goal-verify-trigger-btn';
-                verifyBtn.innerHTML = g.verified ? 'VERIFIED ✓' : (g.done ? (g.selfReported ? 'SELF-REPORTED' : 'AUDIT PROOF') : 'VERIFY PROOF');
-                verifyBtn.title = 'Open Zero-Trust Visual Proof Inspector';
+                verifyBtn.style.display = 'none';
+                verifyBtn.innerHTML = 'COMING SOON';
+                verifyBtn.title = 'Proof verification: coming soon';
                 verifyBtn.onclick = function (e) {
                     e.stopPropagation();
                     openVisionAuditModal(idx);
@@ -4914,20 +4905,7 @@
         }
 
         function handleGoalItemClick(idx) {
-            var rawGoals = localStorage.getItem('goals');
-            if (!rawGoals) return;
-            var goals = JSON.parse(rawGoals);
-            if (!goals[idx]) return;
-
-            var zeroTrustStrict = localStorage.getItem('zero_trust_strict') !== 'false';
-
-            if (!goals[idx].done && zeroTrustStrict) {
-                // In Strict Zero-Trust mode, completing goal requires Visual Proof Audit
-                playTone(523, 'sine', 0.1);
-                openVisionAuditModal(idx);
-            } else {
-                toggleGoal(idx);
-            }
+            toggleGoal(idx);
         }
 
         function openVisionAuditModal(idx) {
@@ -5541,7 +5519,7 @@
                 shieldBanner.style.display = 'none';
                 proofWrap.style.display = 'block';
                 title.textContent = 'Celebrate your execution.';
-                sub.textContent = 'Log your proof of work and celebrate your consistency.';
+                sub.textContent = 'Log today\'s check-in and review your consistency.';
                 reflectionLabel.innerHTML = '<span class="label-dot"></span> Execution Notes & Reflection';
                 excuseInput.placeholder = 'What went well today? Any key takeaways?';
             } else {
@@ -5715,12 +5693,13 @@
             var proof = document.getElementById('proofInput').value.trim();
 
             var goalsText = rawGoals.map((g, i) => {
-                var statusLabel = g.verified ? ' [Verified]' : (g.done ? ' [Self-reported]' : ' [Incomplete]');
+                var statusLabel = g.done ? ' [Completed]' : ' [Incomplete]';
                 return `${i+1}. ${g.text}${statusLabel}`;
             }).join('\n');
 
-            var hasSelfReported = rawGoals.some(g => g.done && !g.verified);
-            var completionType = hasSelfReported ? 'completed daily commitments (includes self-reported)' : 'verified all daily commitments';
+            var completionType = rawGoals.some(g => g && g.done)
+                ? 'completed daily commitments (self-reported)'
+                : 'logged daily commitments';
 
             if (goalsCompleted) {
                 return `FocusPact Daily Report\nHey ${partnerName},\n${name} ${completionType} today:\n\n${goalsText}\n\n${proof ? 'Proof: ' + proof + '\n' : ''}Streak: ${streak} Days\nVerdict: "${verdict}"\n\nTracked via FocusPact`;
@@ -5886,7 +5865,7 @@
                 div.className = 'history-item';
                 var isLegacy = h.isLegacyFallback || h.auditStatus === 'Unverified (legacy)';
                 var statusText = h.completed 
-                    ? (isLegacy ? 'COMPLETED (UNVERIFIED LEGACY)' : (h.ai_verdict ? 'VERIFIED COMPLETE ✓' : 'SELF-REPORTED COMPLETE ✓'))
+                    ? (isLegacy ? 'COMPLETED (UNVERIFIED LEGACY)' : 'COMPLETED (CHECK-IN) ✓')
                     : (h.shielded ? 'STREAK SHIELD USED 🛡️' : 'MISSED COMMITMENTS ✗');
                 var statusClass = h.completed ? (isLegacy ? 'shielded' : 'completed') : (h.shielded ? 'shielded' : 'failed');
                 div.innerHTML = `
@@ -6543,7 +6522,7 @@
             ctx.fillStyle = palette.accent;
             ctx.font = '700 11px "DM Sans", sans-serif';
             ctx.textAlign = 'left';
-            ctx.fillText(anyVerified ? '🛡️ ZERO-TRUST VERIFIED PASS' : '⚡ FOCUSPACT VERIFIED PASS', 60, 56);
+            ctx.fillText('⚡ FOCUSPACT STREAK PASS', 60, 56);
 
             // Right Serial Number
             ctx.fillStyle = palette.accent;
@@ -6703,12 +6682,10 @@
 
                 // Badge Tag
                 if (displayDone[i]) {
-                    var isVer = rawGoals[i] && rawGoals[i].verified;
-                    var score = (rawGoals[i] && rawGoals[i].auditScore) ? rawGoals[i].auditScore : 95;
-                    ctx.fillStyle = isVer ? '#10b981' : (palette.isLight ? '#b45309' : '#f59e0b');
+                    ctx.fillStyle = '#10b981';
                     ctx.font = '700 10px "JetBrains Mono", monospace';
                     ctx.textAlign = 'right';
-                    ctx.fillText(isVer ? `🛡️ AI VERIFIED ${score}%` : 'SELF-REPORTED', 635, capY + 30);
+                    ctx.fillText('COMPLETED ✓', 635, capY + 30);
                 } else {
                     ctx.fillStyle = palette.textSub;
                     ctx.font = '700 10px "JetBrains Mono", monospace';
@@ -6770,10 +6747,9 @@
             ctx.textAlign = 'center';
             ctx.fillText(`ISSUED: ${dateStr}`, 350, 888);
 
-            var allVerified = rawGoals.length > 0 && rawGoals.every(g => g.done && g.verified);
             ctx.textAlign = 'right';
-            ctx.fillStyle = allVerified ? '#10b981' : (palette.isLight ? '#b45309' : '#f59e0b');
-            ctx.fillText(allVerified ? 'ZERO-TRUST AUDITED RECORD ✓' : 'AUTHENTICATED RECORD ✓', 652, 888);
+            ctx.fillStyle = palette.textSub;
+            ctx.fillText('DAILY CHECK-IN RECORD', 652, 888);
         }
 
         function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
@@ -6933,7 +6909,7 @@
                 openWhitepaperModal();
             } else if (key === 'v') {
                 e.preventDefault();
-                openVisionAuditModal();
+                showToast('Proof verification: coming soon', 'info');
             } else if (key === 'k') {
                 e.preventDefault();
                 openEscrowModal();
